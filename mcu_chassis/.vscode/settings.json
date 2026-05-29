@@ -1,0 +1,20 @@
+{
+    // ARM 工具链 (msys64 mingw64 自带)
+    "cortex-debug.armToolchainPath": "C:/msys64/mingw64/bin",
+    // 这个 msys64 ARM 包里没有 arm-none-eabi-gdb, 用通用 multiarch gdb 代替
+    "cortex-debug.gdbPath": "C:/msys64/mingw64/bin/gdb-multiarch.exe",
+    // J-Link GDB Server (命令行版, 不弹 GUI 窗口)
+    "cortex-debug.JLinkGDBServerPath": "C:/Program Files/SEGGER/JLink_V914a/JLinkGDBServerCL.exe",
+
+    "clangd.detectExtensionConflicts": true,
+    "clangd.arguments": [
+        "--header-insertion=never",
+        "--background-index",
+        "--clang-tidy",
+        "-j=4",
+        "--pch-storage=memory",
+        "--function-arg-placeholders=false",
+        "--compile-commands-dir=build/Debug",
+        "--query-driver=C:/msys64/mingw64/bin/arm-none-eabi-gcc.exe"
+    ]
+}

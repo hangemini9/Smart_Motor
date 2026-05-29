@@ -1,23 +1,30 @@
-### AL ###
-#Template for AL projects for Dynamics 365 Business Central
-#launch.json folder
-.vscode/
-#Cache folder
-.alcache/
-#Symbols folder
-.alpackages/
-#Snapshots folder
-.snapshots/
-#Testing Output folder
-.output/
-#Extension App-file
-*.app
-#Rapid Application Development File
-rad.json
-#Translation Base-file
-*.g.xlf
-#License-files
-*.bclicense
-*.flf
-#Test results file
-TestResults.xml
+# Build outputs
+build/
+cmake-build-*/
+Debug/
+Release/
+*.elf
+*.hex
+*.bin
+*.map
+*.o
+*.obj
+*.su
+
+# Python cache / logs
+__pycache__/
+*.py[cod]
+logs/
+*.log
+
+# Local/debug state
+.claude/
+*.jdebug.user
+.vscode/.browse.c_cpp.db*
+
+# Archives and temporary files
+*.zip
+*.7z
+*.rar
+*.tmp
+~$*

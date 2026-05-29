@@ -1,0 +1,101 @@
+/*********************************************************************
+*                  SEGGER Ozone Debug Project
+*
+*  Target : STM32F407VGT6  (Cortex-M4F, 1MB Flash, 192KB RAM)
+*  ELF    : build/Debug/diansai.elf
+*  IF     : SWD via J-Link
+*********************************************************************/
+
+void OnProjectLoad (void) {
+  Edit.SysVar (VAR_HSS_SPEED, FREQ_200_HZ);
+  //
+  // 设备 / 接口
+  //
+  Project.SetDevice ("STM32F407VG");
+  Project.SetHostIF ("USB", "");
+  Project.SetTargetIF ("SWD");
+  // 速度降到 100kHz: 4PIN 杜邦线在高速下不稳, J-Link Commander 100kHz 实测能连
+  Project.SetTIFSpeed ("100 kHz");
+
+  //
+  // SVD: 让 Register View 能看到 STM32F407 全部外设寄存器
+  // 如果你的机器上没有 STM32F407.svd, 注释掉这行 Ozone 也能跑(只是看不到外设寄存器名字)
+  //Project.AddSvdFile ("$(InstallDir)/Config/CPU/STM32F407.svd");
+  // Project.AddSvdFile ("$(InstallDir)/Config/CPU/STM32F407.svd");
+  Project.AddSvdFile ("$(InstallDir)/Config/CPU/Cortex-M4F.svd");
+
+  //
+  // ThreadX 线程感知 (Ozone 自带 ThreadX 插件)
+  // 调试时左下角会出现一个 "Threads" 窗口, 显示所有 TX_THREAD
+  //
+  Project.SetOSPlugin ("ThreadXPlugin");
+
+  //
+  // 源码搜索路径
+  //
+  Project.AddPathSubstitute ("$(ProjectDir)", "$(SrcDir)");
+
+  //
+  // 加载 ELF
+  //
+  File.Open ("$(ProjectDir)/build/Debug/diansai.elf");
+}
+
+void OnStartupComplete (void) {
+  // 程序进入 main 后回调, 这里不做任何事
+}
+
+/*********************************************************************
+ * AfterTargetConnect - 连上 J-Link 后立刻执行
+ *
+ * 作用: 如果芯片里是烧坏的固件 (卡在 HardFault 死循环),
+ *       一连上就把 CPU halt 住, 让它停止乱跑.
+ *       这样后面的 Download (擦除 + 写入 flash) 才能干净执行.
+ *
+ * 没有 NRST 线也能用 —— Target.Halt() 走的是 SWD 调试通道,
+ * 不依赖硬件复位引脚.
+ *********************************************************************/
+void AfterTargetConnect (void) {
+  Util.Log ("AfterTargetConnect: halting core to escape any fault loop");
+  Target.Halt ();
+}
+
+/*********************************************************************
+ * BeforeTargetDownload - 每次 Download 前执行
+ * 再 halt 一次, 双保险: 确保擦写 flash 时 CPU 是停的.
+ *********************************************************************/
+void BeforeTargetDownload (void) {
+  Util.Log ("BeforeTargetDownload: halting core before flash erase/program");
+  Target.Halt ();
+}
+
+void TargetReset (void) {
+  Exec.Reset();
+}
+
+void BeforeTargetReset (void) {}
+
+void AfterTargetReset (void) {
+  _SetupTarget();
+}
+
+void AfterTargetDownload (void) {
+  _SetupTarget();
+}
+
+/*
+ * 复位/下载完成后, 把 SP 和 PC 设置成向量表里的初始值, 准备从 Reset_Handler 开始执行
+ */
+void _SetupTarget(void) {
+  unsigned int SP;
+  unsigned int PC;
+  unsigned int VectorTableAddr;
+
+  VectorTableAddr = Elf.GetBaseAddr();
+  if (VectorTableAddr != 0xFFFFFFFF) {
+    SP = Target.ReadU32(VectorTableAddr);
+    Target.SetReg("SP", SP);
+    PC = Target.ReadU32(VectorTableAddr + 4);
+    Target.SetReg("PC", PC);
+  }
+}

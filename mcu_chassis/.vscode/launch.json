@@ -1,0 +1,47 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "JLink Debug",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Debug/diansai.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "device": "STM32F407VG",
+            "servertype": "jlink",
+            "interface": "swd",
+            "serverArgs": ["-speed", "100"],
+            "runToEntryPoint": "main",
+            "preLaunchTask": "build(debug)",
+            "svdFile": "${workspaceFolder}/svd/STM32F407.svd",
+            "showDevDebugOutput": "raw",
+            "liveWatch": {
+                "enabled": true,
+                "samplesPerSecond": 4
+            },
+            "rttConfig": {
+                "enabled": true,
+                "address": "auto",
+                "decoders": [
+                    {
+                        "label": "RTT",
+                        "port": 0,
+                        "type": "console"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "JLink Attach (不重新下载, 接到当前运行的板子)",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Debug/diansai.elf",
+            "request": "attach",
+            "type": "cortex-debug",
+            "device": "STM32F407VG",
+            "servertype": "jlink",
+            "interface": "swd",
+            "serverArgs": ["-speed", "100"],
+            "svdFile": "${workspaceFolder}/svd/STM32F407.svd"
+        }
+    ]
+}

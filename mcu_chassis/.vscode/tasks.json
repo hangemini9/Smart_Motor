@@ -1,0 +1,51 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "configure(debug)",
+            "type": "process",
+            "command": "cmake",
+            "args": ["--preset", "Debug"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        },
+        {
+            "label": "build(debug)",
+            "type": "process",
+            "command": "cmake",
+            "args": [
+                "--build", "${workspaceFolder}/build/Debug",
+                "-j", "8"
+            ],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": ["$gcc"],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "clean",
+            "type": "process",
+            "command": "cmake",
+            "args": ["--build", "${workspaceFolder}/build/Debug", "--target", "clean"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        },
+        {
+            "label": "flash(jlink)",
+            "type": "process",
+            "command": "C:/Program Files/SEGGER/JLink_V914a/JLink.exe",
+            "args": [
+                "-device", "STM32F407VG",
+                "-if", "SWD",
+                "-speed", "4000",
+                "-autoconnect", "1",
+                "-CommanderScript", "${workspaceFolder}/.vscode/jlink_flash.jlink"
+            ],
+            "options": { "cwd": "${workspaceFolder}" },
+            "dependsOn": "build(debug)",
+            "problemMatcher": []
+        }
+    ]
+}

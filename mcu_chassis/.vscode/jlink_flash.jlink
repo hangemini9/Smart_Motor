@@ -1,0 +1,5 @@
+r
+loadfile build/Debug/diansai.elf
+r
+g
+qc
